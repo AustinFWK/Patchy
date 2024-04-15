@@ -80,7 +80,7 @@ async def on_ready():
 
 @client.command()
 async def hello(ctx):
-    await ctx.send("Hello monkey")
+    await ctx.send("hello user")
 
 @client.command()
 async def patchnotes(ctx):
@@ -89,4 +89,4 @@ async def patchnotes(ctx):
 
 
 
-client.run('REMOVED_DISCORD_TOKEN') 
+client.run('insert API key') 
