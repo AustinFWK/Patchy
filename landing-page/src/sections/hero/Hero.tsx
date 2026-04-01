@@ -1,4 +1,5 @@
-import { Button } from "../../components/ui/button";
+"use client";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function Hero() {
   return (
@@ -9,7 +10,13 @@ export default function Hero() {
           Get instant, clean, easy-to-read patch notes delivered straight to
           your Discord server. <br />
         </span>
-        <Button>Invite to server</Button>
+        <a
+          href="https://discord.com/oauth2/authorize?client_id=1204815740918693898"
+          target="_blank"
+          className={buttonVariants({ variant: "default", size: "lg" })}
+        >
+          Invite to server
+        </a>
       </div>
     </section>
   );
