@@ -7,3 +7,12 @@ services:
     restart: unless-stopped
     env_file:
       - ./bot/.env
+    environment:
+      - DATA_DIR=/data
+    ports:
+      - "8080:8080"
+    volumes:
+      - bot-data:/data
+
+volumes:
+  bot-data:

@@ -1,8 +1,9 @@
 import os
 import json
 
-STORAGE_FILE = "channel_config.json"
-LAST_ARTICLE = "last_article.json"
+DATA_DIR = os.environ.get("DATA_DIR", ".")
+STORAGE_FILE = os.path.join(DATA_DIR, "channel_config.json")
+LAST_ARTICLE = os.path.join(DATA_DIR, "last_article.json")
 
 def load_config():
     """Load the channel configuration from a JSON file."""

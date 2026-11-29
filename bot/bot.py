@@ -31,6 +31,7 @@ async def stats_handler(_request):
 
 app = aiohttp.web.Application()
 app.router.add_get('/stats', stats_handler)
+http_started = False
 
 
 
@@ -38,14 +39,17 @@ app.router.add_get('/stats', stats_handler)
 
 @client.event
 async def on_ready():
+    global http_started
     print("The bot is ready for use")
     print("------------------------")
 
-    runner = aiohttp.web.AppRunner(app)
-    await runner.setup()
-    site = aiohttp.web.TCPSite(runner, '0.0.0.0', 8080)
-    await site.start()
-    print("HTTP server started on port 8080")
+    if not http_started:
+        runner = aiohttp.web.AppRunner(app)
+        await runner.setup()
+        site = aiohttp.web.TCPSite(runner, '0.0.0.0', 8080)
+        await site.start()
+        http_started = True
+        print("HTTP server started on port 8080")
 
     if not check_for_updates.is_running():
         check_for_updates.start()
