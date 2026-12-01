@@ -1,0 +1,89 @@
+name: Deploy bot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bot/**"
+      - "docker-compose.yml"
+      - ".github/workflows/deploy.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "bot/**"
+      - "docker-compose.yml"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile check
+        run: python3 -m compileall -q bot
+
+      - name: Build image
+        run: docker build -t patchy-bot-ci bot
+
+      - name: Smoke test imports
+        run: docker run --rm --entrypoint python patchy-bot-ci -c "import bot; print('imports OK')"
+
+      - name: Check browser binaries
+        run: docker run --rm --entrypoint sh patchy-bot-ci -c "test -x /usr/bin/chromium && test -x /usr/bin/chromedriver && echo 'browser OK'"
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    concurrency:
+      group: deploy-bot
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up SSH
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_HOST_KEY: ${{ secrets.VM_HOST_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VM_HOST_KEY" > ~/.ssh/known_hosts
+
+      - name: Deploy on VM (with rollback)
+        env:
+          VM_USER: ${{ secrets.VM_USER }}
+          VM_HOST: ${{ secrets.VM_HOST }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=15 \
+            "$VM_USER@$VM_HOST" 'bash -s' <<'REMOTE'
+          set -uo pipefail
+          cd ~/Patchy
+          PREV=$(git rev-parse HEAD)
+          git fetch origin main
+          git reset --hard origin/main
+
+          health() {
+            curl -fsS --retry 15 --retry-delay 4 --retry-all-errors localhost:8080/stats
+          }
+
+          deploy() {
+            sudo docker compose up -d --build </dev/null && health
+          }
+
+          if deploy; then
+            sudo docker image prune -f
+          else
+            echo "Deploy failed, rolling back to $PREV"
+            git reset --hard "$PREV"
+            sudo docker compose up -d --build </dev/null
+            health
+            exit 1
+          fi
+          REMOTE
