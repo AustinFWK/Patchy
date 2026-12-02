@@ -10,9 +10,19 @@ services:
     environment:
       - DATA_DIR=/data
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - bot-data:/data
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file:
+      - ./.env.tunnel
+    depends_on:
+      - bot
 
 volumes:
   bot-data:
