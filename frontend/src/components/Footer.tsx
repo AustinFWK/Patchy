@@ -1,5 +1,7 @@
 import GitHubIcon from "@mui/icons-material/GitHub";
 
+/* basic footer component with github link and copyright notice */
+
 export default function Footer() {
   return (
     <footer className="py-6 flex flex-col items-center justify-center gap-2">
