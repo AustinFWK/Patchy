@@ -10,7 +10,7 @@ export default function Footer() {
       </span>
 
       <a
-        href="https://github.com/AustinFWK/Bot-Landing-Page"
+        href="https://github.com/AustinFWK/Patchy"
         target="_blank"
         rel="noopener noreferrer"
         className="text-muted-foreground hover:text-foreground transition-colors"
