@@ -91,4 +91,3 @@ docker compose up -d --build   # what the deploy does
 
 - **The scraper depends on Valorant's page structure.** The selectors live in `bot/config/config.py`. If the news site changes its markup, scraping will break and the selectors need updating.
 - `bot/valorant/test_scraper.py` is a manual script that hits the live site, not an automated test.
-- Design notes for a planned admin dashboard are in `bot/docs/`.
