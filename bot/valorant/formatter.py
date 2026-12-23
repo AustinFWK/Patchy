@@ -3,7 +3,7 @@ from config.config import MAX_MESSAGE_LENGTH
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 INCLUDED_SECTIONS = {
-    'agent updates',
+    'agents updates',
 }
 
 BULLET_CHARS = ['•', '◦']
