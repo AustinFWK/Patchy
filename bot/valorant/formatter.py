@@ -3,7 +3,7 @@ from config.config import MAX_MESSAGE_LENGTH
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 INCLUDED_SECTIONS = {
-    'agent updates',
+    'agents updates',
 }
 
 BULLET_CHARS = ['•', '◦']
@@ -90,7 +90,7 @@ def process_node(node, lines, is_agent_section=False):
 
             if name in ('h1', 'h2', 'h3', 'h4'):
                 header_text = child.get_text(strip=True).lower()
-                current_section_is_agent = 'agent updates' in header_text
+                current_section_is_agent = any(section in header_text for section in INCLUDED_SECTIONS)
                 text = child.get_text(strip=True)
                 lines.append('')
                 if name in ('h1', 'h2'):
